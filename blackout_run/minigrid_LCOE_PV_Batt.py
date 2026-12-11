@@ -21,7 +21,14 @@ shared with run_resilience.py):
   * PV sweep is in kWp (was m2) and its range is extended
 """
 import os
+import sys
 import time
+import warnings
+
+# oemof.solph (inside site-packages) triggers a harmless pandas FutureWarning on every run;
+# hide only that specific message so other warnings stay visible.
+warnings.filterwarnings("ignore", category=FutureWarning,
+                        message="Series.__getitem__ treating keys as positions")
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,9 +40,10 @@ from mtress.run_mtress import run_mtress
 import config as cfg
 import dispatch as dp
 import economics as ec
+import precheck
 
 ## Sweep definition ------------------------------------------------------------
-pv_min_kwp, pv_max_kwp, pv_step_kwp = 7.5, 30, 2.5     # installed PV [kWp]
+pv_min_kwp, pv_max_kwp, pv_step_kwp = 7.5, 30.0, 2.5     # installed PV [kWp]
 mod_min, mod_max = 1, 8                                  # battery modules (5.12 kWh each)
 
 start_day = 1
@@ -46,6 +54,7 @@ enable_mg_plots = False
 enable_output_timeseries = True
 
 results_filename = 'results_mini_grid_PV_BESS_v2.csv'
+confirm_before_run = True   # print prices/settings and ask before the sweep (skip with --yes)
 ############################################
 
 first_time_step = int(round((start_day * 24) - 23))
@@ -178,6 +187,12 @@ def opti_el_supply(system):
     return meta_model, totalCosts, co2_emissions, kpis
 
 
+def sweep_values():
+    pv_values = np.round(np.arange(pv_min_kwp, pv_max_kwp + 1e-9, pv_step_kwp), 3)
+    mod_values = list(range(mod_min, mod_max + 1))
+    return pv_values, mod_values
+
+
 def run_loop(df_inputs):
     results = pd.DataFrame(columns=['Storage (modules)', 'Storage (kWh nominal)', 'PV size (kWp)',
                                     'inverters', 'totalCosts', 'co2', 'opex', 'LCOE'])
@@ -186,8 +201,7 @@ def run_loop(df_inputs):
     peak = float(df_inputs['load_kw'].max())
     ec.check_tariffs()
 
-    pv_values = np.round(np.arange(pv_min_kwp, pv_max_kwp + 1e-9, pv_step_kwp), 3)
-    mod_values = list(range(mod_min, mod_max + 1))
+    pv_values, mod_values = sweep_values()
     run_counter = 0
 
     print(f'\n\n---Running Loop---\n'
@@ -303,4 +317,8 @@ def run_loop(df_inputs):
 
 if __name__ == '__main__':
     df_inputs = prepare_inputs()
+    pv_vals, mod_vals = sweep_values()
+    precheck.show(sweep=dict(pv_values=pv_vals, mod_values=mod_vals),
+                  peak_kw=float(df_inputs['load_kw'].max()),
+                  ask=confirm_before_run)
     run_loop(df_inputs)

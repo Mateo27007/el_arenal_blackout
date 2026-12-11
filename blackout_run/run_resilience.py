@@ -16,6 +16,7 @@ import pandas as pd
 import config as cfg
 import dispatch as dp
 import economics as ec
+import precheck
 
 
 def main():
@@ -36,6 +37,8 @@ def main():
     print(f"PV yield: {pv_norm.sum():.0f} kWh/kWp/yr")
     print(f"Prices: import {ec.import_price_eur():.3f} EUR/kWh, export mode '{cfg.EXPORT_MODE}' "
           f"(credit {ec.credit_price_eur():.3f}, spot {ec.spot_price_eur():.3f} EUR/kWh)\n")
+
+    precheck.show(peak_kw=float(load.max()))
 
     events, annual_rows, sizing = [], [], []
 

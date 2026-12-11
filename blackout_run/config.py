@@ -66,7 +66,8 @@ INVERTER_UNIT_KW = 8.0
 INVERTER_MAX_PV_KWP_PER_UNIT = 12.8   # PV input limit of one 8 kW unit
 INVERTER_LOAD_MARGIN = 1.5            # hourly peak load x margin must fit in the inverter
 # (hourly data hides sub-hourly peaks and start-up surges)
-# Number of units (if not set per setup) =
+INVERTER_UNITS_OVERRIDE = None        # e.g. 1 -> force that many units in every setup/sweep run
+# Number of units (if not set per setup, and no override) =
 #   max(1, ceil(peak_load * margin / unit_kW), ceil(pv_kwp / max_pv_per_unit))
 
 # ----------------------------------------------------------------------------
@@ -93,28 +94,28 @@ SURVIVAL_TOL_KWH = 1e-3
 # 5) TARIFFS  (COP, converted with ONE exchange rate)
 # ----------------------------------------------------------------------------
 FX_COP_PER_EUR = 3770.0          # 4 Dec 2026; volatile (about 3,500-4,200 during 2026)
-IMPORT_PRICE_COP = 991.0        # EPM stratum 4 (full tariff), Oct 2026 around ~0.263€
+IMPORT_PRICE_COP = 991.0        # EPM stratum 4 (full tariff), Oct 2026
 
 # Export regime (CREG 174/2021, small-scale self-generation):
 #   "net_metering": exports are credited against imports of the same month at
 #                   CREDIT_FRACTION x import price; surplus beyond imports at spot price
 #   "spot_only"   : every exported kWh at spot price
-#   "zero"        : exports earn nothing
-EXPORT_MODE = "spot_only"
+#   "zero"        : exports earn nothing (classmate's assumption)
+EXPORT_MODE = "zero"
 NET_METERING_CREDIT_FRACTION = 0.90   # ASSUMPTION: ~10 % commercialization charge, verify
 SPOT_PRICE_COP = 100.0                # early-2026 level, volatile (El Niño risk)
 
 # ----------------------------------------------------------------------------
 # 6) INVESTMENT COSTS (EUR unless noted)
 # ----------------------------------------------------------------------------
-# NOTE: PV price is assumed WITHOUT inverter (reference 740 USD/kWp + inverter separately).
+# NOTE: PV price is assumed WITHOUT inverter
 
 PV_CAPEX_EUR_PER_KWP = 1000.0
 PV_OPEX_EUR_PER_KWP_YR = 8.0
 PV_LIFETIME_YR = 25
 
 BATT_CAPEX_EUR_PER_MODULE = 1100.0    # ~1,200 USD per 5.12 kWh
-BATT_LIFETIME_YR = 10                 # 8-12 y range
+BATT_LIFETIME_YR = 10                 # classmate: 20; kept from the old scripts
 
 INVERTER_COP_PER_UNIT = 9_400_000     # 8 kW hybrid, Colombian retail 7.7-11.5 M COP
 INVERTER_LIFETIME_YR = 12             # 10-15 y range
