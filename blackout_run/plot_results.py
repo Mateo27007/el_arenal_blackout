@@ -65,25 +65,30 @@ ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(cfg.OUT_DIR / "fig2_cost_vs_resilience.png", dpi=150)
 
-# ---- Fig 3: ECDF of unserved energy, hardest scenario ---------------------------
-hardest = summary.groupby("scenario")["mean_unserved_kwh"].mean().idxmax()
-fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
-for ax, r in zip(axes, [0.0, 0.5]):
-    for s in setups:
-        e = events[(events["setup"] == s) & (events["scenario"] == hardest)
-                   & (np.isclose(events["reserve"], r))]
-        if e.empty:
-            continue
-        x = np.sort(e["unserved_kwh"].to_numpy())
-        y = np.arange(1, len(x) + 1) / len(x)
-        ax.step(x, y, where="post", color=colors[s], label=s)
-    ax.set_title(f"Scenario {hardest}, reserve {int(100 * r)}%")
-    ax.set_xlabel("Unserved energy per blackout [kWh]")
-    ax.grid(alpha=0.3)
-axes[0].set_ylabel("Share of days with unserved energy <= x")
-axes[0].legend(fontsize=8)
-fig.tight_layout()
-fig.savefig(cfg.OUT_DIR / "fig3_unserved_ecdf.png", dpi=150)
+# ---- Fig 3: ECDF of unserved energy, one figure per scenario ---------------------
+def plot_ecdf(sc, reserves=(0.0, 0.5)):
+    fig, axes = plt.subplots(1, len(reserves), figsize=(6 * len(reserves), 5), sharey=True)
+    axes = np.atleast_1d(axes)
+    for ax, r in zip(axes, reserves):
+        for s in setups:
+            e = events[(events["setup"] == s) & (events["scenario"] == sc)
+                       & (np.isclose(events["reserve"], r))]
+            if e.empty:
+                continue
+            x = np.sort(e["unserved_kwh"].to_numpy())
+            y = np.arange(1, len(x) + 1) / len(x)
+            ax.step(x, y, where="post", color=colors[s], label=s)
+        ax.set_title(f"Scenario {sc}, reserve {int(100 * r)}%")
+        ax.set_xlabel("Unserved energy per blackout [kWh]")
+        ax.grid(alpha=0.3)
+    axes[0].set_ylabel("Share of days with unserved energy $\leq$ x")
+    axes[0].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(cfg.OUT_DIR / f"fig3_unserved_ecdf_{sc}.png", dpi=150)
+
+
+for sc in cfg.SCENARIOS:        # all four; use e.g. ["18h_6h", "09h_6h"] to limit it
+    plot_ecdf(sc)
 
 print("Saved figures to", cfg.OUT_DIR)
 plt.show()

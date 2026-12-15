@@ -48,6 +48,15 @@ SETUPS = {
     "PV20_8mod":  dict(pv_kwp=20.0, n_modules=8, inverters=2),
 }
 
+#This setup is recommended by the program, but we can set manual configurations
+#SETUPS = {
+#    "PV7.5_1mod": dict(pv_kwp=7.5, n_modules=1, inverters=1),   # invest 11093 EUR, dependence 59.7 %, front: lowest investment
+#    "PV12.5_7mod": dict(pv_kwp=12.5, n_modules=7, inverters=1),   # invest 22693 EUR, dependence 24.0 %, front
+#    "PV20_8mod": dict(pv_kwp=20, n_modules=8, inverters=2),   # invest 33787 EUR, dependence 7.1 %, lowest LCOE
+#    "PV30_8mod": dict(pv_kwp=30, n_modules=8, inverters=3),   # invest 46280 EUR, dependence 2.8 %, front: lowest grid dependence
+#}
+
+
 # ----------------------------------------------------------------------------
 # 3) BATTERY AND INVERTER (physical)
 # ----------------------------------------------------------------------------
