@@ -43,12 +43,9 @@ PV_NOCT_C = 45.0
 # n_modules : number of 5.12 kWh battery modules (0 = no battery -> no grid forming)
 # inverters : (optional) number of hybrid inverter units; default = automatic sizing
 SETUPS = {
-    "PV17.5_1mod": dict(pv_kwp=17.5, n_modules=1),
-    "PV17.5_3mod": dict(pv_kwp=17.5, n_modules=3),
-    "PV17.5_5mod": dict(pv_kwp=17.5, n_modules=5),
-    "PV17.5_8mod": dict(pv_kwp=17.5, n_modules=8),
-    # Optional baseline (grid-tied PV only, no hybrid inverter cost counted):
-    # "PV17.5_0mod": dict(pv_kwp=17.5, n_modules=0),
+    "PV7.5_1mod": dict(pv_kwp=7.5,  n_modules=1, inverters=1),
+    "PV10_4mod":  dict(pv_kwp=10.0, n_modules=4, inverters=1),
+    "PV20_8mod":  dict(pv_kwp=20.0, n_modules=8, inverters=2),
 }
 
 # ----------------------------------------------------------------------------
