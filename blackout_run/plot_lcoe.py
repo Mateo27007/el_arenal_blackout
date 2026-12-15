@@ -17,6 +17,9 @@ Figures (saved in results/):
                            with the Pareto front (same plot as in the sweep script)
   lcoe_fig2_heatmap.png    LCOE for every PV size x battery size combination
   lcoe_fig3_breakdown.png  annual cost breakdown of the Pareto-front systems
+  lcoe_fig4_dependence_vs_capex.png
+                           grid dependence (100 - self-sufficiency %) vs upfront investment,
+                           with Pareto front (needs bilan_csv)
 """
 import sys
 from pathlib import Path
@@ -144,6 +147,41 @@ if bilan_path.exists():
     fig.savefig(cfg.OUT_DIR / "lcoe_fig3_breakdown.png", dpi=150)
 else:
     print(f"(no {bilan_path.name} found -> skipping fig3)")
+
+# ---- Fig 4: grid dependence (100 - self-sufficiency) vs upfront investment ---------------
+if bilan_path.exists():
+    bil4 = pd.read_csv(bilan_path, sep=";")
+    cols4 = ["Run", "CAPEX_PV_invest_EUR", "CAPEX_Batt_invest_EUR", "CAPEX_Inv_invest_EUR",
+             "Self_Sufficiency_pct"]
+    d4 = df[["Run", "Storage (modules)", "Storage (kWh nominal)", "PV size (kWp)"]].merge(
+        bil4[cols4], on="Run")
+    d4["invest_eur"] = (d4["CAPEX_PV_invest_EUR"] + d4["CAPEX_Batt_invest_EUR"]
+                        + d4["CAPEX_Inv_invest_EUR"])
+    d4["grid_dependence_pct"] = 100.0 - d4["Self_Sufficiency_pct"]
+    front4 = pareto(d4, x="invest_eur", y="grid_dependence_pct")
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    for ax, col, label in [(axes[0], "Storage (kWh nominal)", "Battery nominal capacity (kWh)"),
+                           (axes[1], "PV size (kWp)", "PV size (kWp)")]:
+        sc = ax.scatter(d4["invest_eur"], d4["grid_dependence_pct"], c=d4[col],
+                        cmap="jet", marker="+")
+        ax.plot(front4["invest_eur"], front4["grid_dependence_pct"], "-", color="green",
+                alpha=0.6, label="Pareto front")
+        fig.colorbar(sc, ax=ax).set_label(label)
+        ax.set_xlabel("Upfront investment: PV + battery + inverter [EUR]")
+        ax.set_ylabel("Grid dependence = 100 - self-sufficiency [%]")
+        ax.grid(alpha=0.3)
+        ax.legend()
+    axes[0].set_title("Grid dependence vs. investment (colour: battery size)")
+    axes[1].set_title("Grid dependence vs. investment (colour: PV size)")
+    for _, r in front4.iterrows():
+        axes[1].annotate(f"{int(r['Storage (modules)'])}mod/{r['PV size (kWp)']:g}kWp",
+                         (r["invest_eur"], r["grid_dependence_pct"]), textcoords="offset points",
+                         xytext=(4, 4), fontsize=7)
+    fig.tight_layout()
+    fig.savefig(cfg.OUT_DIR / "lcoe_fig4_dependence_vs_capex.png", dpi=150)
+else:
+    print(f"(no {bilan_path.name} found -> skipping fig4)")
 
 print("Saved figures to", cfg.OUT_DIR)
 if "--noshow" not in sys.argv:
