@@ -174,14 +174,66 @@ if bilan_path.exists():
         ax.legend()
     axes[0].set_title("Grid dependence vs. investment (colour: battery size)")
     axes[1].set_title("Grid dependence vs. investment (colour: PV size)")
+    
+    # Mark and annotate setups from cfg.SETUPS
+    setup_pairs = [(v["pv_kwp"], v["n_modules"]) for v in cfg.SETUPS.values()]
     for _, r in front4.iterrows():
-        axes[1].annotate(f"{int(r['Storage (modules)'])}mod/{r['PV size (kWp)']:g}kWp",
-                         (r["invest_eur"], r["grid_dependence_pct"]), textcoords="offset points",
-                         xytext=(4, 4), fontsize=7)
+        if (r["PV size (kWp)"], r["Storage (modules)"]) in setup_pairs:
+            # Red circle marker
+            axes[1].scatter(r["invest_eur"], r["grid_dependence_pct"],
+                            s=200, facecolors="none", edgecolors="red",
+                            linewidths=2, zorder=5)
+            # Label
+            axes[1].annotate(f"{int(r['Storage (modules)'])}mod/{r['PV size (kWp)']:g}kWp",
+                             (r["invest_eur"], r["grid_dependence_pct"]), textcoords="offset points",
+                             xytext=(4, 4), fontsize=7)
     fig.tight_layout()
     fig.savefig(cfg.OUT_DIR / "lcoe_fig4_dependence_vs_capex.png", dpi=150)
 else:
     print(f"(no {bilan_path.name} found -> skipping fig4)")
+
+
+
+# ---- Fig 5: cost breakdown of the Selected systems -------------------------------
+if bilan_path.exists():
+    bil = pd.read_csv(bilan_path, sep=";")
+
+    # Filter front to only include setups defined in cfg.SETUPS
+    setups = cfg.SETUPS
+    filtered_front = front4[
+        front4.apply(
+            lambda r: any(
+                r["PV size (kWp)"] == v["pv_kwp"] and r["Storage (modules)"] == v["n_modules"]
+                for v in setups.values()
+            ),
+            axis=1
+        )
+    ]
+
+    cols = ["Run", "CAPEX_PV_annual_EUR_yr", "CAPEX_Batt_annual_EUR_yr", "CAPEX_Inv_annual_EUR_yr",
+            "PV_OM_EUR_yr", "Grid_import_cost_EUR_yr", "Export_revenue_EUR_yr"]
+    m = filtered_front[["Run", "Storage (modules)", "PV size (kWp)"]].merge(bil[cols], on="Run")
+    labels = [f"{int(r['Storage (modules)'])}mod\n{r['PV size (kWp)']:g}kWp" for _, r in m.iterrows()]
+    comps = [("CAPEX_PV_annual_EUR_yr", "PV capex"), ("CAPEX_Batt_annual_EUR_yr", "Battery capex"),
+             ("CAPEX_Inv_annual_EUR_yr", "Inverter capex"), ("PV_OM_EUR_yr", "PV O&M"),
+             ("Grid_import_cost_EUR_yr", "Grid import")]
+    fig, ax = plt.subplots(figsize=(max(8, 1.1 * len(m) + 3), 6))
+    bottom = np.zeros(len(m))
+    for key, lab in comps:
+        ax.bar(labels, m[key], bottom=bottom, label=lab)
+        bottom += m[key].to_numpy()
+    ax.bar(labels, -m["Export_revenue_EUR_yr"], label="Export revenue (negative)", color="gray", alpha=0.7)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.set_ylabel("EUR / year")
+    ax.set_title("Annual cost breakdown of the Selected systems")
+    ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0))
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(cfg.OUT_DIR / "lcoe_fig3_breakdown_setups.png", dpi=150)
+else:
+    print(f"(no {bilan_path.name} found -> skipping fig3)")
+
+
 
 print("Saved figures to", cfg.OUT_DIR)
 if "--noshow" not in sys.argv:
