@@ -229,7 +229,7 @@ if bilan_path.exists():
     ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
-    fig.savefig(cfg.OUT_DIR / "lcoe_fig3_breakdown_setups.png", dpi=150)
+    fig.savefig(cfg.OUT_DIR / "lcoe_fig5_breakdown_setups.png", dpi=150)
 else:
     print(f"(no {bilan_path.name} found -> skipping fig3)")
 
