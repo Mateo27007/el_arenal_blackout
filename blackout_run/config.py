@@ -43,9 +43,11 @@ PV_NOCT_C = 45.0
 # n_modules : number of 5.12 kWh battery modules (0 = no battery -> no grid forming)
 # inverters : (optional) number of hybrid inverter units; default = automatic sizing
 SETUPS = {
-    "PV7.5_1mod": dict(pv_kwp=7.5,  n_modules=1, inverters=1),
-    "PV10_4mod":  dict(pv_kwp=10.0, n_modules=4, inverters=1),
-    "PV20_8mod":  dict(pv_kwp=20.0, n_modules=8, inverters=2),
+    "Minimum_investement": dict(pv_kwp=7.5,  n_modules=1, inverters=1),
+    "Best_Investment_trade-off": dict(pv_kwp=12.5,  n_modules=7, inverters=1),
+    "Economic_Optimum": dict(pv_kwp=20,  n_modules=8, inverters=2),
+    "Maximum_Autonomy":  dict(pv_kwp=30.0, n_modules=8, inverters=3),
+
 }
 
 #This setup is recommended by the program, but we can set manual configurations

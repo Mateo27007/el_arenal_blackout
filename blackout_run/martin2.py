@@ -11,13 +11,19 @@ out_dir.mkdir(parents=True, exist_ok=True)
 
 RESERVES = [0.0, 0.5]
 
+SETUPS = ["Minimum_investement",
+          "Best_Investment_trade-off", "Economic_Optimum", "Maximum_Autonomy"]
 df = pd.read_csv(BASE / "results" / "events.csv")
-df = df[df["reserve"].isin(RESERVES)].copy()
+available = sorted(df["setup"].unique())
+unknown = [s for s in SETUPS if s not in available]
+if unknown:
+    raise ValueError(f"Unknown setup(s): {unknown}. Available: {available}")
+
+df = df[df["reserve"].isin(RESERVES) & df["setup"].isin(SETUPS)].copy()
 df["blackout"] = df["unserved_kwh"] > 0
 
-setups = list(df["setup"].unique())
+setups = SETUPS                                      # keeps your order
 colors = dict(zip(setups, plt.cm.viridis(np.linspace(0, 1, len(setups)))))
-
 
 def pretty(sc):                                     # "18h_6h" -> "6pm_6h"
     start, dur = sc.split("_")
@@ -88,7 +94,7 @@ metrics = [
 
 def plot_by_setup(reserve):
     sub = stats[stats["reserve"] == reserve]
-    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(9, 8))
+    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(max(10, 3.2 * len(setups)), 8))
     n = len(order)
     w = 0.8 / n
     xs = np.arange(len(setups))
@@ -111,7 +117,8 @@ def plot_by_setup(reserve):
                 bbox_to_anchor=(1.01, 0.5), frameon=False)   # outside, on the right
     axes[1].margins(y=0.12)
     axes[1].set_xticks(xs)
-    axes[1].set_xticklabels(setups)
+    labels = [s.replace("_", "\n").replace(" ", "\n") for s in setups]
+    axes[1].set_xticklabels(labels)
     axes[1].set_xlabel("Setup")
 
     fig.tight_layout()
